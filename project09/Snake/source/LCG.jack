@@ -1,0 +1,25 @@
+/**
+ * A simple Linear Congruent Generator. It is used to generate seemingly random coordinates for the apple.
+ */
+
+class LCG {
+	static int s;
+
+	function void setSeed(int seed) {
+		let s = seed;
+		return;
+	}
+
+	function int next() {
+		let s = (s * 2053) + 13849;
+		return (s & 32767);
+	}
+
+	/** A function which returns integer in [0, range-1] */
+	function int nextInRange(int range) {
+		var int mask;
+		var int v;
+		let v = LCG.next();
+		return v - (range * (v / range)); 
+	}
+}

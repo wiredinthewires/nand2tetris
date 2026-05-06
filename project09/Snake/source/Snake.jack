@@ -1,0 +1,235 @@
+/**
+ * A graphical snake in a simple snake game.
+ * It is displayed as multiple squares with a side of a certain lenght,
+ * placed side by side in a certain arrangement.
+ * Has methods for drawing, erasing, moving, changing its direction,
+ * as well as growing when its eating an apple.
+ * To make the management of the snake smoother, I represent it as 18 segments of the same type in an array of 219 elements,
+ * occupying the middle of the array.
+ */
+
+class Snake {
+	field Array bodyX, bodyY;			// Arrays noting the coordinates of the snake's body segments
+	field int tail;					// An integer variable denoting the tail of the snake in the array
+	field int length;				// The lenght of the snake, multiple of its segments
+	field int direction;				// A variable noting the direction of the snake
+	field boolean wallCollision, selfCollision;	// Variables which track if the snake has collided with the wall or with part of itself
+	
+	/** Constructs a new snake, of a certain lenght and direction, starting from its tail */
+	constructor Snake new(int startX, int startY) {
+		var int n;
+		let wallCollision = false;
+		let selfCollision = false;
+		let length = 18;
+		let direction = 2;
+		let tail = 201; //82
+		let bodyX = Array.new(219); // 18
+		let bodyX[tail] = startX;
+		let n = 1;
+		while (n < length) {
+			let bodyX[tail + n] = bodyX[tail + n - 1] + 12;
+			let n = n + 1;
+		}
+		let bodyY = Array.new(219);
+		let bodyY[tail] = startY;
+		let n = 1;
+		while (n < length) {
+			let bodyY[tail + n] = bodyY[tail + n - 1];
+			let n = n + 1;
+		}
+		do show();
+		return this;
+	}
+	
+	/** Changes the direction of the snake */
+	method void setDirection(int Adirection) {
+		let direction = Adirection;
+		return;
+	}
+
+	/** Increases the lenght of the snake by one body segment, when it eats an apple, using some deceptively, if I say so myself, simple array manipulation */
+	method void grow() {
+		let length = length + 1;
+		
+		if ((bodyX[tail] - 12) > 5) {	// The direction to which the snake segments are added, changes based on which side of the tail is free.
+			let tail = tail - 1;
+			let bodyX[tail] = bodyX[tail + 1] - 12;
+			let bodyY[tail] = bodyY[tail + 1];
+		}
+		else {
+			if ((bodyY[tail] - 12) > 5) {
+				let tail = tail - 1;
+				let bodyX[tail] = bodyX[tail + 1];
+				let bodyY[tail] = bodyY[tail + 1] - 12;
+			}
+			else {
+				if ((bodyY[tail] + 12) < 230) {
+					let tail = tail - 1;
+					let bodyX[tail] = bodyX[tail + 1];
+					let bodyY[tail] = bodyY[tail + 1] + 12;
+				}
+				else {
+					let tail = tail - 1;
+					let bodyX[tail] = bodyX[tail + 1] + 12;
+					let bodyY[tail] = bodyY[tail + 1];
+				}
+			}
+		}
+		return;
+	}
+
+	/** Extracts the head's X coordinate */
+	method int getSnakeHeadX() {
+		return bodyX[tail + (length - 1)];
+	}
+	
+	/** Extract the head's Y coordinate */
+	method int getSnakeHeadY() {
+		return bodyY[tail + (length - 1)];
+	}
+	
+	/** Extracts the head's right border */
+	method int getSnakeHeadRight() {
+		return bodyX[tail + (length - 1)] + 12;
+	}
+	
+	/** Extract the head's bottom border */
+	method int getSnakeHeadBottom() {
+		return bodyY[tail + (length - 1)] + 12;
+	}
+
+	/** Returns the direction of the snake */
+	method int getDirection() {
+		return direction;
+	}
+	
+	/** A method which returns the boolean value true if the snake has collided with the wall */
+	method boolean getWallCollision() {
+		return wallCollision;
+	}
+	
+	/** A method which returns the boolean value true if the snake has collided with some part of itself */
+	method boolean getSelfCollision() {
+		return selfCollision;
+	}
+	
+	/** A method to dispose of the snake object :(  */
+	method void dispose() {
+		do Memory.deAlloc(this);
+		return;
+	}
+	
+	/** Show's the snake :) */
+	method void show() {
+		do Screen.setColor(true);
+		do draw();
+		return;
+	}
+
+	/** Hide's the snake :( */
+	method void hide() {
+		do Screen.setColor(false);
+		do draw();
+		return;
+	}
+
+	/** Draw's the snake, based on the body's arrays' coordinates */
+	method void draw() {
+		var int i;
+		let i = 0;
+		while (i < length) {
+			do Screen.drawRectangle(bodyX[tail + i], bodyY[tail + i], bodyX[tail + i] + 11, bodyY[tail + i] + 11);
+			let i = i + 1;
+		}
+		return;
+	}
+
+/** The move method moves the snake based on its direction. It follows the same structure for each direction.
+ * It erases the last segment of tha snake, the tail,
+ * and draws one more segment in front of the first segment of the snake, the head. Then, it reset's the elements of the body's arrays,
+ * so that they match with the drawn snake's segments on the screen.
+ * After the snake takes one step, the wallCollision and self Collision variables are set to true, if the snake has collided with the wall, or with itself.
+ */
+	method void move() {
+		var int z;	// A temporary variable aiding automatic coordinate assignment through a loop
+		let z = 0;
+		if (direction = 1) {
+			if (bodyY[tail + (length - 1)] - 1 > 4) {
+				do Screen.setColor(false);
+				do Screen.drawRectangle(bodyX[tail], bodyY[tail], bodyX[tail] + 11, bodyY[tail] + 11);
+				do Screen.setColor(true);
+				do Screen.drawRectangle(bodyX[tail + (length - 1)], bodyY[tail + (length - 1)] - 12, bodyX[tail + (length - 1)] + 11, bodyY[tail + (length - 1)] - 1);
+				while (z < (length - 1)) {
+					let bodyX[tail + z] = bodyX[(tail + z) + 1];
+					let bodyY[tail + z] = bodyY[(tail + z) + 1];
+					let z = z + 1;
+				}
+				let bodyX[tail + (length - 1)] = bodyX[tail + (length - 1)];
+				let bodyY[tail + (length - 1)] = bodyY[tail + (length - 1)] - 12;
+			}
+			else { let wallCollision = true; }
+		}
+		else {
+			if (direction = 2) {
+				if (bodyX[tail + (length - 1)] + 12 < 508) {
+					do Screen.setColor(false);
+					do Screen.drawRectangle(bodyX[tail], bodyY[tail], bodyX[tail] + 11, bodyY[tail] + 11);
+					do Screen.setColor(true);
+					do Screen.drawRectangle(bodyX[tail + (length - 1)] + 12, bodyY[tail + (length - 1)], (bodyX[tail + (length - 1)] + 12) + 11, bodyY[tail + (length - 1)] + 11);
+					while (z < (length - 1)) {
+						let bodyX[tail + z] = bodyX[(tail + z) + 1];
+						let bodyY[tail + z] = bodyY[(tail + z) + 1];
+						let z = z + 1;
+					}
+					let bodyX[tail + (length - 1)] = bodyX[tail + (length - 1)] + 12;
+					let bodyY[tail + (length - 1)] = bodyY[tail + (length - 1)];
+				}
+				else { let wallCollision = true; }
+			}
+			else {
+				if (direction = 3) {
+					if (bodyY[tail + (length - 1)] + 12 < 230) {
+						do Screen.setColor(false);
+						do Screen.drawRectangle(bodyX[tail], bodyY[tail], bodyX[tail] + 11, bodyY[tail] + 11);
+						do Screen.setColor(true);
+						do Screen.drawRectangle(bodyX[tail + (length - 1)], bodyY[tail + (length - 1)] + 12, bodyX[tail + (length - 1)] + 11, (bodyY[tail + (length - 1)] + 12) + 11);
+						while (z < (length - 1)) {
+							let bodyX[tail + z] = bodyX[(tail + z) + 1];
+							let bodyY[tail + z] = bodyY[(tail + z) + 1];
+							let z = z + 1;
+						}
+						let bodyX[tail + (length - 1)] = bodyX[tail + (length - 1)];
+						let bodyY[tail + (length - 1)] = bodyY[tail + (length - 1)] + 12;
+					}
+					else { let wallCollision = true; }
+				}
+				else {
+					if (direction = 4) {
+						if (bodyX[tail + (length - 1)] - 1 > 4) {
+							do Screen.setColor(false);
+							do Screen.drawRectangle(bodyX[tail], bodyY[tail], bodyX[tail] + 11, bodyY[tail] + 11);
+							do Screen.setColor(true);
+							do Screen.drawRectangle(bodyX[tail + (length - 1)] - 12, bodyY[tail + (length - 1)], bodyX[tail + (length - 1)] - 1, bodyY[tail + (length - 1)] + 11);
+							while (z < (length - 1)) {
+								let bodyX[tail + z] = bodyX[(tail + z) + 1];
+								let bodyY[tail + z] = bodyY[(tail + z) + 1];
+								let z = z + 1;
+							}
+							let bodyX[tail + (length - 1)] = bodyX[tail + (length - 1)] - 12;
+							let bodyY[tail + (length - 1)] = bodyY[tail + (length - 1)];
+						}
+						else { let wallCollision = true; }
+					}
+				}
+			}
+		
+		
+		}
+		let z = 0;	// After the snake moves one step, this loop checks if the head has collided with some part of the body
+		while (z < (length - 1)) {
+			if ((bodyX[tail + (length - 1)] = bodyX[tail + z]) & (bodyY[tail + (length - 1)] = bodyY[tail + z])) { let selfCollision = true; }
+			let z = z + 1;
+		}
+		return;
+	}
+}

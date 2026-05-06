@@ -1,0 +1,27 @@
+function LCG.setSeed 0
+push argument 0
+pop static 0
+push constant 0
+return
+function LCG.next 0
+push static 0
+push constant 2053
+call Math.multiply 2
+push constant 13849
+add
+pop static 0
+push static 0
+push constant 32767
+and
+return
+function LCG.nextInRange 2
+call LCG.next 0
+pop local 1
+push local 1
+push argument 0
+push local 1
+push argument 0
+call Math.divide 2
+call Math.multiply 2
+sub
+return

@@ -1,0 +1,36 @@
+/**
+ * Main class of the Snake game.
+ */
+
+class Main {
+	/** Initializes a Snake game and starts running it. */
+	function void main() {
+		var SnakeGame game;
+		var char key;
+		var int seed;
+		let seed = 0;
+
+		do Output.moveCursor(10, 19);
+		do Output.printString("WELCOME TO CLASSIC SNAKE!");
+		do Output.moveCursor(11, 11);
+		do Output.printString("Remember: Don't hit the walls or yourself!");
+		do Output.moveCursor(12, 12);
+		do Output.printString("The apple might be under your nose...");
+		do Output.moveCursor(13, 9);
+		do Output.printString("Can you reach the most difficult score of 200?");
+		do Output.moveCursor(14, 16);
+		do Output.printString("Press any key to start the game...");
+		while (key = 0) {		// Just a simple loop to create a seemingly random seed for my coordinates, I avoid a recursive function which causes a stack overflow
+			let key = Keyboard.keyPressed();
+			let seed = seed + 1;
+		}
+
+		do LCG.setSeed(seed);		// I then use the seed
+
+		do SnakeGame.newInstance();		// And then my main game starts
+		let game = SnakeGame.getInstance();
+		do game.run();
+		do game.dispose();
+		return;
+	}
+}

@@ -1,0 +1,79 @@
+/**
+ * A simple apple for a healthy snake, in a snake game.
+ * I represent it as a modest circle, using a built-in method.
+ * It has different methods, which culminate in the newApple() method,
+ * designed to conceal it, change its coordinates, and reveal it again,
+ * giving the impression of a new apple, reappearing out of nowhere, when the old one is eaten.
+ * In order for the apple to align with the head of the snake, I have made it appear, in specific spots, in an 18x41 grid to align with the head of the snake.
+ */
+
+class Apple {
+	field int x, y, r;
+	
+	constructor Apple new() {
+		let r = 4;
+		do setLocation();
+		do reveal();
+		return this;
+	}
+	
+	method void setLocation() {
+		let x = 12 + (LCG.nextInRange(41) * 12);	// As I mentioned, the apple appears in an 18x41 grid, to facilitate its eating by the snake.
+		let y = 12 + (LCG.nextInRange(18) * 12);
+		return;
+	}
+
+	/** A method which makes the apple appear, by calling the built-in draw function, with a "true" color */
+	method void reveal() {
+		do Screen.setColor(true);
+		do depict();
+		return;
+	}
+
+	/** A method which makes the apple disappear, by calling the built-in draw function, with a "false" color */
+	method void conceal() {
+		do Screen.setColor(false);
+		do depict();
+		return;
+	}
+
+	/** A method which actually draws the apple, after a color has been decided */
+	method void depict() {
+		do Screen.drawCircle(x, y, r);
+		return;
+	}
+
+	/** A method designed to erase the apple, change its coordinates, and draw it somewhere else, giving the impression of a new apple */
+	method void newApple() {
+		do conceal();
+		do setLocation();
+		do reveal();
+		return;
+	}
+
+	/** A method to get the apple's left border */
+	method int getAppleLeft() {
+		return x-4;
+	}
+	
+	/** A method to get the apple's right border */
+	method int getAppleRight() {
+		return x+4;
+	}
+
+	/** A method to get the apple's top border */
+	method int getAppleTop() {
+		return y-4;
+	}
+	
+	/** A method to get the apple's bottom border */
+	method int getAppleBottom() {
+		return y+4;
+	}
+
+	/** A method which disposes the apple object */
+	method void dispose() {
+		do Memory.deAlloc(this);
+		return;
+	}
+}

@@ -1,0 +1,137 @@
+/**
+ * The SnakeGame class! It combines objects from the other classes in order to create
+ * a fully functioning game of snake! It has methods to run the game, dispose of it, 
+ * as well as some methods for objects interacting with each other, like the snake colliding
+ * with the apple.
+ */
+
+class SnakeGame {
+	static SnakeGame instance;
+	field Snake snake;
+	field Apple apple;
+	field int score;
+	field boolean exit;
+	
+
+	constructor SnakeGame new() {
+		do Screen.setColor(true);
+		do Screen.drawRectangle(0, 0, 511, 235);
+		do Screen.setColor(false);
+		do Screen.drawRectangle(4, 4, 507, 231);
+		let snake = Snake.new(4, 100);
+		let apple = Apple.new();
+		do Output.moveCursor(22, 0);
+		do Output.printString(" Score: 0");
+		let score = 0;
+		let exit = false;
+		return this;
+	}
+
+	/** A function to create a new instance of a snake game */
+	function void newInstance() {
+		let instance = SnakeGame.new();
+		return;
+	}
+	
+	/** A function which returns the snake game instance */
+	function SnakeGame getInstance() {
+		return instance;
+	}
+
+	/** This method checks if the apple and the snake collide, resulting in the snake eating the apple */
+	method boolean collisionCheck() {
+		var boolean check;
+		var int snakeHeadRight, snakeHeadBottom, snakeHeadX, snakeHeadY, appleRight, appleBottom, appleLeft, appleTop;
+		
+		let snakeHeadRight = snake.getSnakeHeadRight();
+		let appleLeft = apple.getAppleLeft();
+		let snakeHeadX = snake.getSnakeHeadX();
+		let snakeHeadY = snake.getSnakeHeadY();
+		let appleRight = apple.getAppleRight();
+		let snakeHeadBottom = snake.getSnakeHeadBottom();
+		let appleTop = apple.getAppleTop();
+		let appleBottom = apple.getAppleBottom();
+
+		if ( (snakeHeadRight > appleLeft) & (snakeHeadX < appleRight) &
+			(snakeHeadBottom > appleTop) & (snakeHeadY < appleBottom) ) { let check = true; }
+		else { let check = false; }
+		return check;
+	}
+
+	/** This method results in the snake growing, and a new apple generating, if, based on the collisionCheck boolean method, the snake has collided with the apple */
+	method void collisionAction() {
+		var boolean collision;
+		let collision = collisionCheck();
+		if (collision) {
+			do snake.grow();
+			do apple.conceal();
+			do apple.setLocation();
+			do apple.reveal();
+			let score = score + 1;
+			do Output.moveCursor(22, 8);
+			do Output.printInt(score);
+			if (score = 200) { let exit = true; }
+		}
+		return;
+	}
+	
+	/** This method essentially runs the game, combining all the other methods */
+	method void run() {
+		var char key;
+
+		while (~exit) {
+		let key = Keyboard.keyPressed();
+
+		if (key = 131) { 
+			do snake.setDirection(1); 
+        	}
+        	else {
+			if (key = 132) { 
+				do snake.setDirection(2); 
+			}
+			else {
+				if (key = 133) { 
+					do snake.setDirection(3); 
+				}
+				else {
+					if (key = 130) { 
+						do snake.setDirection(4); 
+					}
+					else {
+						if (key = 140) { 
+							let exit = true;
+						}
+					}
+				}
+			}
+		}
+
+		do snake.move();	// The snake moves once.
+		if (snake.getWallCollision() | snake.getSelfCollision()) { let exit = true; }	// The game exits if the snake hits the wall or itself.
+        	do collisionAction();	// If the game continues, we check if an apple has been eaten.
+		do snake.show();	// This line repairs irregularities in the snake's appearance once the apple has been eaten.
+		do apple.reveal();	// This line makes sure the apple keeps showing up, if it happens to be generated...under the snake's nose.
+		do Sys.wait(60);
+
+			if (exit) {
+				if (score = 200) {
+					do Output.moveCursor(10, 27);
+					do Output.printString("You win!");
+				}
+				else {
+					do Output.moveCursor(10, 27);
+					do Output.printString("Game Over");
+				}
+			}
+		}
+		return;
+	}
+
+	/** A typical method to dispose of the whole SnakeGame object */
+	method void dispose() {
+		do snake.dispose();
+		do apple.dispose();
+		do Memory.deAlloc(this);
+		return;
+	}
+}
